@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Barangay Admin Portal — Dashboard</title>
+  <link rel="icon" href="/assets/logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;600;700&family=Staatliches&display=swap"
+    rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/app.js"></script>
+</head>
+
+<body data-nav="none" data-footer="none" class="font-sans text-ink bg-ice min-h-screen">
+
+  <div class="min-h-screen flex flex-col lg:flex-row">
+    <!-- mobile top bar -->
+    <header
+      class="lg:hidden sticky top-3 z-30 mx-3 sm:mx-4 mt-3 rounded-2xl bg-deep text-white shadow-lg px-4 h-16 flex items-center justify-between gap-3">
+      <a href="/index.html" class="shrink-0"><img src="/assets/logo.svg" alt="BatasCo" class="h-7 w-auto"
+          style="filter: brightness(0) invert(1)"></a>
+      <div class="flex items-center gap-2">
+        <button type="button" id="mob-toggle" aria-label="Toggle menu"
+          class="p-2 rounded-lg bg-white/10 hover:bg-white/20 transition">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+            viewBox="0 0 24 24">
+            <path d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- mobile drawer -->
+    <div id="mob-drawer"
+      class="hidden lg:hidden fixed inset-x-3 sm:inset-x-4 top-[5.25rem] z-30 rounded-2xl bg-deep text-white shadow-xl p-4 space-y-2">
+      <button type="button" data-tab="records"
+        class="tab-btn w-full text-left px-4 py-3 rounded-xl font-semibold transition">Legal Database Manager</button>
+      <button type="button" data-tab="feedback"
+        class="tab-btn w-full text-left px-4 py-3 rounded-xl font-semibold transition">Feedback</button>
+      <button type="button" data-tab="logs"
+        class="tab-btn w-full text-left px-4 py-3 rounded-xl font-semibold transition">Activity &amp; Audit
+        Logs</button>
+      <div class="pt-3 flex items-center justify-between gap-3">
+        <a href="/index.html" class="text-sm font-semibold text-sky hover:text-white transition">Back to BatasCo
+          Home</a>
+        <a href="/admin/login.html" class="bg-white text-deep font-bold text-sm px-4 py-2 rounded-xl shadow-sm">Sign
+          Out</a>
+      </div>
+    </div>
+
+    <!-- desktop sidebar -->
+    <aside
+      class="hidden lg:flex lg:flex-col lg:w-72 shrink-0 bg-deep text-white p-6 m-4 rounded-3xl shadow-xl sticky top-4 h-[calc(100vh-2rem)] justify-between">
+      <div>
+        <a href="/index.html" class="inline-block">
+          <img src="/assets/logo.svg" alt="BatasCo" class="h-8 w-auto" style="filter: brightness(0) invert(1)">
+        </a>
+
+        <nav class="mt-8 space-y-2" aria-label="Admin sections">
+          <button type="button" data-tab="records"
+            class="tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-left transition">
+            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+            </svg>
+            <span>Legal Database Manager</span>
+          </button>
+          <button type="button" data-tab="feedback"
+            class="tab-btn w-full flex items-center justify-between gap-2 px-4 py-3 rounded-xl font-semibold text-left transition">
+            <span class="flex items-center gap-3">
+              <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+              </svg>
+              <span>Feedback</span>
+            </span>
+            <span id="nav-flag-count" class="bg-accent text-white text-xs font-bold px-2 py-0.5 rounded-lg">7</span>
+          </button>
+          <button type="button" data-tab="logs"
+            class="tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-left transition">
+            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M12 8v4l3 3" />
+              <circle cx="12" cy="12" r="9" />
+            </svg>
+            <span>Activity &amp; Audit Logs</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="space-y-3">
+        <div class="bg-white/10 rounded-xl p-3.5 text-xs text-sky/90">
+          <p class="font-bold text-white" id="admin-name">Barangay Admin 1</p>
+          <p class="mt-0.5">Designated Legal Records Officer</p>
+        </div>
+        <a href="/index.html"
+          class="block text-center text-sm font-semibold text-sky hover:text-white py-1.5 transition">Back to BatasCo
+          Home</a>
+        <a href="/admin/login.html"
+          class="block w-full text-center bg-white hover:bg-ice text-deep font-bold py-2.5 rounded-xl shadow-md transition">Sign
+          Out</a>
+      </div>
+    </aside>
+
+    <!-- main content -->
+    <main class="flex-1 min-w-0 p-5 sm:p-8 lg:p-10 space-y-8">
+      <!-- title and live clock -->
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <h1 data-split
+          class="font-display uppercase text-navy text-4xl sm:text-5xl lg:text-6xl leading-none tracking-wide">Barangay
+          Admin Portal</h1>
+        <div class="bg-white shadow-sm rounded-2xl px-5 py-3 text-right">
+          <p id="live-time" class="font-display text-navy text-2xl sm:text-3xl leading-none tracking-wide"></p>
+          <p id="live-date" class="mt-1 text-xs font-semibold text-accent"></p>
+        </div>
+      </div>
+
+      <!-- summary stats -->
+      <section class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <!-- total records -->
+        <div class="bg-white shadow-md rounded-2xl p-6 flex flex-col justify-between">
+          <p class="text-sm font-semibold text-ink/65">Total Curated Laws &amp; Cases</p>
+          <div class="mt-3 flex items-baseline gap-2">
+            <span id="stat-records" data-digit
+              class="font-display text-navy text-5xl sm:text-6xl leading-none">124</span>
+            <span class="font-semibold text-accent text-base">Records</span>
+          </div>
+        </div>
+
+        <!-- pending feedback -->
+        <div class="bg-white shadow-md rounded-2xl p-6 flex flex-col justify-between">
+          <p class="text-sm font-semibold text-ink/65">Feedback Pending Review</p>
+          <div class="mt-3 flex items-baseline gap-2">
+            <span id="stat-flagged" data-digit data-digit-delay="80"
+              class="font-display text-navy text-5xl sm:text-6xl leading-none">7</span>
+            <span class="font-semibold text-accent text-base">Flagged</span>
+          </div>
+        </div>
+
+        <!-- search status -->
+        <div class="bg-white shadow-md rounded-2xl p-6 flex flex-col justify-between">
+          <p class="text-sm font-semibold text-ink/65">Search Service Status</p>
+          <div class="mt-3">
+            <p class="font-display uppercase text-navy text-3xl sm:text-4xl leading-none">Claude AI Active</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- tab 1: legal records -->
+      <section id="panel-records" class="space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="relative flex-1 max-w-md">
+            <svg class="w-5 h-5 text-ink/40 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none"
+              stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.5-3.5" />
+            </svg>
+            <input id="rec-search" type="search" placeholder="Search law title, article, or source…"
+              class="w-full pl-11 pr-4 py-3 rounded-xl bg-white shadow-sm text-sm text-ink placeholder:text-ink/50 outline-none focus:ring-2 focus:ring-accent">
+          </div>
+          <button type="button" id="add-record-btn"
+            class="inline-flex items-center justify-center gap-2 bg-deep hover:bg-navy text-white font-bold text-sm sm:text-base px-6 py-3 rounded-xl shadow-md transition">
+            <span>+ Add Legal Record</span>
+          </button>
+        </div>
+
+        <div class="bg-white shadow-md rounded-3xl overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-ice/70 text-navy text-xs sm:text-sm uppercase tracking-wide">
+                <tr>
+                  <th class="p-4 sm:p-5">Law / Case Title</th>
+                  <th class="p-4 sm:p-5">Article / Section</th>
+                  <th class="p-4 sm:p-5">Source</th>
+                  <th class="p-4 sm:p-5">Collection Date</th>
+                  <th class="p-4 sm:p-5 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="records-tbody" class="text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- tab 2: feedback -->
+      <section id="panel-feedback" class="hidden space-y-6">
+        <!-- feedback charts -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <!-- pie chart -->
+          <div class="lg:col-span-5 bg-navy text-white shadow-md rounded-3xl p-6 sm:p-7 flex flex-col justify-between">
+            <div>
+              <h2 class="font-display uppercase text-2xl sm:text-3xl leading-none">Feedback Breakdown</h2>
+              <p class="mt-1 text-xs text-sky/85"><span id="an-total">0</span> total anonymous ratings</p>
+            </div>
+            <div class="mt-6 flex flex-col sm:flex-row items-center gap-6">
+              <div id="an-pie" class="w-40 h-40 shrink-0 rounded-full shadow-lg"
+                aria-label="Helpful vs Not Helpful pie chart"></div>
+              <div class="space-y-3 text-sm w-full">
+                <div class="flex items-center justify-between gap-3">
+                  <span class="flex items-center gap-2 font-semibold text-sky">
+                    <span class="w-3.5 h-3.5 rounded-sm bg-sky shrink-0"></span>Helpful
+                  </span>
+                  <span class="font-bold text-white"><span id="an-helpful">0</span> (<span
+                      id="an-rate">0%</span>)</span>
+                </div>
+                <div class="flex items-center justify-between gap-3">
+                  <span class="flex items-center gap-2 font-semibold text-sky">
+                    <span class="w-3.5 h-3.5 rounded-sm bg-accent shrink-0"></span>Not Helpful
+                  </span>
+                  <span class="font-bold text-white"><span id="an-not">0</span> (<span
+                      id="an-not-rate">0%</span>)</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- bar chart -->
+          <div class="lg:col-span-7 bg-white shadow-md rounded-3xl p-6 sm:p-7 flex flex-col justify-between">
+            <div>
+              <h2 class="font-display uppercase text-navy text-2xl sm:text-3xl leading-none">Top Resident Legal Topics
+              </h2>
+              <p class="mt-1 text-xs text-ink/60">Anonymous ratings by barangay legal category</p>
+            </div>
+            <div id="an-topics" class="mt-6 h-48 grid items-end gap-3 sm:gap-5 pt-4"></div>
+          </div>
+        </div>
+
+        <!-- feedback filters -->
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h3 class="font-display uppercase text-navy text-3xl leading-none">All Resident Feedback</h3>
+          <div class="flex gap-1 bg-white rounded-xl p-1 shadow-sm">
+            <button type="button" data-fb-filter="all"
+              class="fb-filter px-4 py-2 rounded-lg text-sm font-semibold bg-navy text-white shadow-sm transition">All</button>
+            <button type="button" data-fb-filter="helpful"
+              class="fb-filter px-4 py-2 rounded-lg text-sm font-semibold text-navy hover:bg-ice transition">Helpful</button>
+            <button type="button" data-fb-filter="not-helpful"
+              class="fb-filter px-4 py-2 rounded-lg text-sm font-semibold text-navy hover:bg-ice transition">Not
+              Helpful</button>
+          </div>
+        </div>
+
+        <div id="feedback-list" class="space-y-4"></div>
+      </section>
+
+      <!-- tab 3: audit logs -->
+      <section id="panel-logs" class="hidden space-y-5">
+        <div class="bg-white shadow-md rounded-3xl p-6 sm:p-8">
+          <h2 class="font-display uppercase text-navy text-3xl sm:text-4xl leading-none">Activity &amp; Audit Logs</h2>
+          <p class="mt-2 text-sm text-ink/65">Chronological record of admin actions and anonymous system events (no
+            personal resident identifiers).</p>
+          <div id="audit-list" class="mt-6 space-y-1"></div>
+        </div>
+      </section>
+      <p class="pt-2 text-xs text-ink/50">RA 10173: All resident queries and ratings are 100% anonymous — no personal
+        identifiers or accounts are stored.</p>
+    </main>
+  </div>
+
+  <!-- add/edit record modal -->
+  <div id="record-modal"
+    class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/45 backdrop-blur-sm">
+    <div class="bg-white shadow-xl rounded-3xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 sm:p-8">
+      <div class="flex items-center justify-between gap-4">
+        <h2 id="modal-title" class="font-display uppercase text-navy text-3xl sm:text-4xl leading-none">Add Legal Record
+        </h2>
+        <button type="button" id="modal-close" aria-label="Close modal"
+          class="p-2 rounded-xl bg-ice hover:bg-sky text-navy transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+            viewBox="0 0 24 24">
+            <path d="M6 6l12 12M18 6 6 18" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="record-form" class="mt-6 space-y-4">
+        <input type="hidden" id="f-id">
+        <div class="grid sm:grid-cols-2 gap-4">
+          <label class="block sm:col-span-2">
+            <span class="block text-sm font-semibold text-navy mb-1">Title</span>
+            <input id="f-title" type="text" required
+              placeholder="e.g., Republic Act No. 9653 — Rent Control Act of 2009"
+              class="w-full rounded-xl bg-ice px-4 py-3 text-sm text-ink outline-none focus:ring-2 focus:ring-accent">
+          </label>
+
+          <label class="block">
+            <span class="block text-sm font-semibold text-navy mb-1">Type</span>
+            <select id="f-type"
+              class="w-full rounded-xl bg-ice px-4 py-3 text-sm text-ink outline-none focus:ring-2 focus:ring-accent">
+              <option value="Law Provision">Law Provision</option>
+              <option value="Supreme Court Decision">Supreme Court Decision</option>
+            </select>
+          </label>
+
+          <label class="block">
+            <span class="block text-sm font-semibold text-navy mb-1">Article / Section</span>
+            <input id="f-section" type="text" required placeholder="e.g., Section 7 / Articles 1673 & 1678"
+              class="w-full rounded-xl bg-ice px-4 py-3 text-sm text-ink outline-none focus:ring-2 focus:ring-accent">
+          </label>
+
+          <label class="block sm:col-span-2">
+            <span class="block text-sm font-semibold text-navy mb-1">Full Provision Text</span>
+            <textarea id="f-text" rows="4" required
+              placeholder="Paste the verified verbatim provision or Supreme Court syllabus excerpt…"
+              class="w-full rounded-xl bg-ice px-4 py-3 text-sm text-ink outline-none focus:ring-2 focus:ring-accent resize-y"></textarea>
+          </label>
+
+          <label class="block">
+            <span class="block text-sm font-semibold text-navy mb-1">Source URL</span>
+            <input id="f-url" type="url" required placeholder="https://lawphil.net/..."
+              class="w-full rounded-xl bg-ice px-4 py-3 text-sm text-ink outline-none focus:ring-2 focus:ring-accent">
+          </label>
+
+          <label class="block">
+            <span class="block text-sm font-semibold text-navy mb-1">Collection Date</span>
+            <input id="f-date" type="date" required
+              class="w-full rounded-xl bg-ice px-4 py-3 text-sm text-ink outline-none focus:ring-2 focus:ring-accent">
+          </label>
+        </div>
+
+        <div class="pt-3 flex justify-end gap-3">
+          <button type="button" id="modal-cancel"
+            class="bg-ice hover:bg-sky text-navy font-semibold px-5 py-2.5 rounded-xl transition">Cancel</button>
+          <button type="submit"
+            class="bg-deep hover:bg-navy text-white font-bold px-6 py-2.5 rounded-xl shadow-md transition">Save
+            Record</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const BASE_OFFSET = 117; // 117 archived + 7 displayed = 124 total curated records
+
+    let RECORDS = [
+      { id: 1, title: 'Republic Act No. 9653 — Rent Control Act of 2009', type: 'Law Provision', section: 'Section 7', source: 'Official Gazette', url: 'https://www.officialgazette.gov.ph/2009/07/14/republic-act-no-9653/', date: '2026-10-12', text: 'Rent shall not be increased by more than seven percent (7%) annually for residential units occupied by the same lessee.' },
+      { id: 2, title: 'Civil Code of the Philippines (Lease & Security Deposit)', type: 'Law Provision', section: 'Articles 1673 & 1678', source: 'Lawphil', url: 'https://lawphil.net/statutes/repacts/ra1949/ra_386_1949.html', date: '2024-03-18', text: 'The lessor may judicially eject the lessee for expiration of the period agreed upon or non-payment of rent.' },
+      { id: 3, title: 'G.R. No. 195372 — Spouses Erorita v. Spouses Dumlao', type: 'Supreme Court Decision', section: 'Ejectment & Barangay Conciliation', source: 'SC E-Library', url: 'https://elibrary.judiciary.gov.ph/', date: '2026-11-04', text: 'Prior referral to the Lupong Tagapamayapa is a condition precedent for filing ejectment complaints between residents of the same city or municipality.' },
+      { id: 4, title: 'Republic Act No. 7160 — Katarungang Pambarangay Law', type: 'Law Provision', section: 'Sections 399–422', source: 'Official Gazette', url: 'https://www.officialgazette.gov.ph/1991/10/10/republic-act-no-7160/', date: '2026-09-28', text: 'The Lupon of each barangay shall have authority to bring together the parties actually residing in the same city or municipality for amicable settlement.' },
+      { id: 5, title: 'Labor Code of the Philippines (P.D. No. 442)', type: 'Law Provision', section: 'Articles 87 & 297', source: 'Lawphil', url: 'https://lawphil.net/statutes/presdecs/pd1974/pd_442_1974.html', date: '2023-11-09', text: 'Work may be performed beyond eight (8) hours a day provided that the employee is paid for the overtime work an additional compensation equivalent to his regular wage plus at least twenty-five percent (25%) thereof.' },
+      { id: 6, title: 'Republic Act No. 9262 — Anti-VAWC Act of 2004', type: 'Law Provision', section: 'Sections 5 & 14 (BPO)', source: 'Official Gazette', url: 'https://www.officialgazette.gov.ph/2004/03/08/republic-act-no-9262/', date: '2026-10-25', text: 'A Barangay Protection Order (BPO) may be issued by the Punong Barangay ordering the perpetrator to desist from causing physical harm or threatening the woman or her child.' },
+      { id: 7, title: 'G.R. No. 158693 — Agabon v. NLRC', type: 'Supreme Court Decision', section: 'Procedural Due Process in Dismissal', source: 'SC E-Library', url: 'https://elibrary.judiciary.gov.ph/', date: '2024-01-15', text: 'Where the dismissal is for a just cause, the lack of statutory due process should not nullify the dismissal, but the employer must indemnify the employee for the violation of his statutory rights.' },
+    ];
+
+    let FEEDBACK = [
+      { id: 'FB-1', rating: 'not-helpful', category: 'Rent & Lease', concern: 'ayaw ibalik ng landlord yung security deposit ko kahit maayos kong iniwan yung apartment', law: 'RA 9653 — Rent Control Act of 2009 (Sec. 7)', keywords: 'landlord, security deposit, apartment, refund, lease', count: 14, reviewed: false },
+      { id: 'FB-2', rating: 'helpful', category: 'Barangay & Neighbor Disputes', concern: 'Paano po mag-file ng reklamo sa barangay bago pumunta sa korte?', law: 'RA 7160 — Katarungang Pambarangay Law (Sec. 399–422)', keywords: 'barangay complaint, lupon, amicable settlement, conciliation', count: 38, reviewed: true },
+      { id: 'FB-3', rating: 'not-helpful', category: 'Labor & Employment', concern: 'hindi binabayaran ng employer yung overtime ko kahit lagpas 10 oras kami araw-araw', law: 'Labor Code of the Philippines (Art. 87)', keywords: 'employer, overtime pay, working hours, unpaid wages', count: 11, reviewed: false },
+      { id: 'FB-4', rating: 'helpful', category: 'Family & Protection', concern: 'Need help getting a Barangay Protection Order against verbal and physical threats at home.', law: 'RA 9262 — Anti-VAWC Act of 2004 (Sec. 14)', keywords: 'barangay protection order, BPO, threats, domestic abuse', count: 31, reviewed: true },
+      { id: 'FB-5', rating: 'not-helpful', category: 'Barangay & Neighbor Disputes', concern: 'maingay po lagi ang videoke ng kapitbahay namin tuwing madaling araw, pwede bang ipa-barangay?', law: 'Civil Code of the Philippines (Art. 694 — Nuisance)', keywords: 'kapitbahay, videoke, noise nuisance, barangay blotter', count: 8, reviewed: false },
+      { id: 'FB-6', rating: 'helpful', category: 'Rent & Lease', concern: 'Pwede po bang itaas ng landlord ang renta ng 15% sa loob ng isang taon?', law: 'RA 9653 — Rent Control Act of 2009 (Sec. 7)', keywords: 'rent increase, landlord, annual cap, residential lease', count: 29, reviewed: true },
+      { id: 'FB-7', rating: 'not-helpful', category: 'Barangay & Neighbor Disputes', concern: 'My neighbor built a concrete fence that overlaps into our lot boundary without any permit.', law: 'RA 7160 — Katarungang Pambarangay (Sec. 408)', keywords: 'neighbor, fence, lot boundary, encroachment, barangay', count: 7, reviewed: false },
+      { id: 'FB-8', rating: 'helpful', category: 'Labor & Employment', concern: 'What are the required notices before an employee can be legally terminated?', law: 'G.R. No. 158693 — Agabon v. NLRC', keywords: 'twin notice rule, termination, due process, labor code', count: 24, reviewed: true },
+      { id: 'FB-9', rating: 'not-helpful', category: 'Debt & Online Scams', concern: 'sinisingil ako ng 20% interest kada buwan sa utang kahit walang pirmadong kasulatan', law: 'Civil Code of the Philippines (Art. 1956)', keywords: 'utang, interest rate, no written agreement, loan', count: 6, reviewed: false },
+      { id: 'FB-10', rating: 'not-helpful', category: 'Debt & Online Scams', concern: 'na-scam po ako sa online selling, nagbayad na ako sa GCash pero blinock na ako ng seller', law: 'RA 10175 — Cybercrime Prevention Act', keywords: 'online scam, seller, GCash, estafa, fraud', count: 5, reviewed: false },
+      { id: 'FB-11', rating: 'not-helpful', category: 'Labor & Employment', concern: 'Tinatanggal ako sa trabaho nang walang written notice o pagkakataon magpaliwanag.', law: 'G.R. No. 158693 — Agabon v. NLRC', keywords: 'termination, no written notice, due process, dismissal', count: 4, reviewed: false },
+      { id: 'FB-12', rating: 'helpful', category: 'Rent & Lease', concern: 'Can a landlord evict a tenant immediately without court order or barangay hearing?', law: 'G.R. No. 195372 — Spouses Erorita v. Spouses Dumlao', keywords: 'eviction, ejectment, barangay conciliation, tenant rights', count: 22, reviewed: true },
+    ];
+    let fbFilter = 'all';
+
+    let LOGS = [
+      { time: 'Dec 14, 2026 · 01:24 AM', type: 'Auth', text: 'Barangay Admin 1 signed in to the Barangay Admin Portal.' },
+      { time: 'Dec 13, 2026 · 09:42 PM', type: 'Feedback', text: 'Anonymous resident rated RA 9653 (Sec. 7) as Not Helpful.' },
+      { time: 'Dec 13, 2026 · 04:15 PM', type: 'Record', text: 'Barangay Admin 2 updated Republic Act No. 9262 — Anti-VAWC Act (BPO provision).' },
+      { time: 'Dec 13, 2026 · 02:08 PM', type: 'Feedback', text: 'Anonymous resident rated Labor Code Art. 87 as Helpful.' },
+      { time: 'Dec 12, 2026 · 11:30 AM', type: 'Record', text: 'Barangay Admin 1 added G.R. No. 195372 — Spouses Erorita v. Spouses Dumlao.' },
+      { time: 'Dec 12, 2026 · 08:55 AM', type: 'Auth', text: 'Barangay Admin 2 signed in to the Barangay Admin Portal.' },
+    ];
+
+    function fmtDate(iso) {
+      const d = new Date(iso + 'T00:00:00');
+      return isNaN(d) ? iso : d.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' });
+    }
+    function isOlder(iso) {
+      const yr = Number((iso || '').slice(0, 4));
+      return yr > 0 && yr <= 2024;
+    }
+    function inferSource(url) {
+      if (url.includes('lawphil')) return 'Lawphil';
+      if (url.includes('officialgazette')) return 'Official Gazette';
+      if (url.includes('elibrary.judiciary')) return 'SC E-Library';
+      try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return 'External Source'; }
+    }
+    function addLog(type, text) {
+      const now = new Date().toLocaleString('en-US', { month: 'short', day: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+      LOGS.unshift({ time: now.replace(',', ' ·'), type, text });
+      renderLogs();
+    }
+
+    function updateStats() {
+      document.getElementById('stat-records').textContent = BASE_OFFSET + RECORDS.length;
+      const pending = FEEDBACK.filter(f => f.rating === 'not-helpful' && !f.reviewed).length;
+      document.getElementById('stat-flagged').textContent = pending;
+      document.getElementById('nav-flag-count').textContent = pending;
+    }
+
+    function renderAnalytics() {
+      const helpfulVotes = FEEDBACK.filter(f => f.rating === 'helpful').reduce((s, f) => s + f.count, 0);
+      const notVotes = FEEDBACK.filter(f => f.rating === 'not-helpful').reduce((s, f) => s + f.count, 0);
+      const total = helpfulVotes + notVotes;
+      const pct = total ? Math.round((helpfulVotes / total) * 100) : 0;
+
+      document.getElementById('an-rate').textContent = pct + '%';
+      document.getElementById('an-not-rate').textContent = (100 - pct) + '%';
+      document.getElementById('an-helpful').textContent = helpfulVotes;
+      document.getElementById('an-not').textContent = notVotes;
+      document.getElementById('an-total').textContent = total;
+      document.getElementById('an-pie').style.background = `conic-gradient(#C1D8E8 0% ${pct}%, #00509E ${pct}% 100%)`;
+
+      const cats = {};
+      FEEDBACK.forEach(f => { cats[f.category] = (cats[f.category] || 0) + f.count; });
+      const sorted = Object.entries(cats).sort((a, b) => b[1] - a[1]);
+      const maxVal = sorted[0]?.[1] || 1;
+      const grid = document.getElementById('an-topics');
+      grid.style.gridTemplateColumns = `repeat(${sorted.length}, minmax(0, 1fr))`;
+      grid.innerHTML = sorted.map(([name, val], idx) => {
+        const h = Math.max(14, Math.round((val / maxVal) * 100));
+        const barBg = idx % 2 === 0 ? 'bg-navy' : 'bg-accent';
+        return `
+          <div class="h-full flex flex-col justify-end items-center gap-2">
+            <span class="text-xs font-bold text-navy">${val}</span>
+            <div class="w-full max-w-[56px] flex-1 flex items-end bg-ice rounded-xl overflow-hidden">
+              <div class="w-full ${barBg} rounded-t-xl transition-all duration-500" style="height:${h}%"></div>
+            </div>
+            <span class="text-[11px] font-semibold text-ink/75 text-center leading-tight line-clamp-2 min-h-[2rem]">${name}</span>
+          </div>`;
+      }).join('');
+    }
+
+    function renderRecords() {
+      const q = (document.getElementById('rec-search').value || '').toLowerCase();
+      const filtered = RECORDS.filter(r =>
+        !q || r.title.toLowerCase().includes(q) || r.section.toLowerCase().includes(q) || r.source.toLowerCase().includes(q)
+      );
+      document.getElementById('records-tbody').innerHTML = filtered.map(r => `
+        <tr class="hover:bg-ice transition">
+          <td class="p-4 sm:p-5">
+            <p class="font-bold text-navy">${r.title}</p>
+            <p class="text-xs text-ink/60 mt-0.5">${r.type}</p>
+          </td>
+          <td class="p-4 sm:p-5 text-ink/85 font-semibold">${r.section}</td>
+          <td class="p-4 sm:p-5">
+            <a href="${r.url}" target="_blank" rel="noopener noreferrer" class="text-accent hover:text-navy font-semibold underline underline-offset-2 transition">${r.source}</a>
+          </td>
+          <td class="p-4 sm:p-5 whitespace-nowrap">
+            <span class="${isOlder(r.date) ? 'text-accent font-bold' : 'text-ink/75'}">${fmtDate(r.date)}</span>
+            ${isOlder(r.date) ? '<span class="block text-xs text-accent">Needs check</span>' : ''}
+          </td>
+          <td class="p-4 sm:p-5 text-right whitespace-nowrap space-x-2">
+            <button type="button" data-edit="${r.id}" class="bg-ice hover:bg-sky text-navy font-semibold text-xs px-3.5 py-2 rounded-lg transition">Edit</button>
+            <button type="button" data-del="${r.id}" class="bg-ice hover:bg-deep hover:text-white text-ink/80 font-semibold text-xs px-3.5 py-2 rounded-lg transition">Delete</button>
+          </td>
+        </tr>`).join('') || `<tr><td colspan="5" class="p-8 text-center text-ink/60">No matching legal records found.</td></tr>`;
+
+      document.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => openModal(Number(b.dataset.edit)));
+      document.querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
+        const id = Number(b.dataset.del);
+        const rec = RECORDS.find(x => x.id === id);
+        RECORDS = RECORDS.filter(x => x.id !== id);
+        if (rec) addLog('Record', `${adminName} deleted "${rec.title}".`);
+        updateStats();
+        renderRecords();
+      });
+    }
+
+    function renderFeedback() {
+      renderAnalytics();
+      const filtered = FEEDBACK.filter(f => fbFilter === 'all' || f.rating === fbFilter);
+      const ordered = [
+        ...filtered.filter(f => f.rating === 'not-helpful' && !f.reviewed),
+        ...filtered.filter(f => f.rating === 'helpful'),
+        ...filtered.filter(f => f.rating === 'not-helpful' && f.reviewed),
+      ];
+      document.getElementById('feedback-list').innerHTML = ordered.map((item, idx) => {
+        const isHelpful = item.rating === 'helpful';
+        const thumbIcon = isHelpful
+          ? '<svg class="w-4 h-4 shrink-0 text-accent" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/></svg>'
+          : '<svg class="w-4 h-4 shrink-0 text-navy" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M17 14V2"/><path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z"/></svg>';
+        return `
+        <article data-reveal="up" data-delay="${Math.min(idx * 60, 300)}" class="bg-white shadow-md hover:shadow-lg rounded-2xl p-6 transition ${!isHelpful && item.reviewed ? 'opacity-65' : ''}">
+          <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
+            <div class="space-y-2 max-w-3xl">
+              <p class="font-bold text-navy text-base sm:text-lg leading-snug">"${item.concern}"</p>
+              <p class="text-sm text-ink/80"><span class="font-semibold text-navy">Matched Law Returned:</span> <span class="text-accent font-semibold">${item.law}</span></p>
+              <p class="text-sm text-ink/70"><span class="font-semibold text-navy">Extracted Keywords:</span> ${item.keywords}</p>
+            </div>
+            <div class="flex flex-row lg:flex-col items-center lg:items-end justify-between gap-3 shrink-0">
+              <div class="${isHelpful ? 'bg-sky/45' : 'bg-ice'} rounded-xl px-4 py-2 text-right">
+                <div class="inline-flex items-center gap-1.5">
+                  ${thumbIcon}
+                  <span class="font-display text-navy text-2xl leading-none">${item.count}</span>
+                </div>
+                <span class="block text-xs font-semibold text-navy/80">${isHelpful ? 'Helpful' : 'Not Helpful'}</span>
+              </div>
+              ${isHelpful
+            ? `<span class="text-xs font-bold text-accent px-3 py-1.5 rounded-lg bg-ice">Positive Match</span>`
+            : (item.reviewed
+              ? `<span class="text-xs font-bold text-accent px-3 py-2 rounded-lg bg-ice">Reviewed</span>`
+              : `<button type="button" data-review="${item.id}" class="bg-deep hover:bg-navy text-white font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-sm transition">Mark as Reviewed</button>`)
+          }
+            </div>
+          </div>
+        </article>`;
+      }).join('');
+
+      document.querySelectorAll('[data-review]').forEach(b => b.onclick = () => {
+        const item = FEEDBACK.find(x => x.id === b.dataset.review);
+        if (item) {
+          item.reviewed = true;
+          addLog('Feedback', `${adminName} marked feedback for "${item.law}" as reviewed.`);
+          updateStats();
+          renderFeedback();
+        }
+      });
+      if (window.observeAnimations) observeAnimations(document.getElementById('feedback-list'));
+    }
+
+    function renderLogs() {
+      document.getElementById('audit-list').innerHTML = LOGS.map((l, i) => `
+        <div data-reveal="up" data-delay="${Math.min(i * 55, 280)}" class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 py-4 px-4 rounded-xl hover:bg-ice/70 transition">
+          <div class="flex items-start sm:items-center gap-3">
+            <span class="bg-ice text-navy text-xs font-bold px-2.5 py-1 rounded-lg shrink-0">${l.type}</span>
+            <p class="text-sm text-ink/90">${l.text}</p>
+          </div>
+          <span class="text-xs font-semibold text-ink/55 whitespace-nowrap">${l.time}</span>
+        </div>
+        ${i < LOGS.length - 1 ? '<div class="h-px bg-navy/10 mx-4"></div>' : ''}`).join('');
+      if (window.observeAnimations) observeAnimations(document.getElementById('audit-list'));
+    }
+
+    // tabs
+    function switchTab(tab) {
+      ['records', 'feedback', 'logs'].forEach(t => {
+        document.getElementById('panel-' + t).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        const on = b.dataset.tab === tab;
+        b.className = b.className.replace(/bg-white\/15 text-white shadow-sm|text-sky hover:bg-white\/10 hover:text-white/g, '').trim() +
+          (on ? ' bg-white/15 text-white shadow-sm' : ' text-sky hover:bg-white/10 hover:text-white');
+      });
+      document.getElementById('mob-drawer').classList.add('hidden');
+      const panel = document.getElementById('panel-' + tab);
+      panel.querySelectorAll('.in-view').forEach(el => el.classList.remove('in-view'));
+      if (window.observeAnimations) requestAnimationFrame(() => observeAnimations(panel));
+    }
+
+    // modal
+    const modal = document.getElementById('record-modal');
+    const modalCard = document.getElementById('modal-card');
+    function openModal(editId = null) {
+      const rec = editId ? RECORDS.find(r => r.id === editId) : null;
+      document.getElementById('modal-title').textContent = rec ? 'Edit Legal Record' : 'Add Legal Record';
+      document.getElementById('f-id').value = rec ? rec.id : '';
+      document.getElementById('f-title').value = rec ? rec.title : '';
+      document.getElementById('f-type').value = rec ? rec.type : 'Law Provision';
+      document.getElementById('f-section').value = rec ? rec.section : '';
+      document.getElementById('f-text').value = rec ? rec.text : '';
+      document.getElementById('f-url').value = rec ? rec.url : '';
+      document.getElementById('f-date').value = rec ? rec.date : new Date().toISOString().slice(0, 10);
+      modal.classList.remove('hidden');
+      requestAnimationFrame(() => { modalCard.classList.remove('scale-95', 'opacity-0'); modalCard.classList.add('scale-100', 'opacity-100'); });
+    }
+    const closeModal = () => {
+      modalCard.classList.add('scale-95', 'opacity-0');
+      modalCard.classList.remove('scale-100', 'opacity-100');
+      setTimeout(() => modal.classList.add('hidden'), 180);
+    };
+
+    const adminName = sessionStorage.getItem('batasco-admin') || 'Barangay Admin 1';
+
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('live-time').textContent = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      document.getElementById('live-date').textContent = now.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: '2-digit', year: 'numeric' });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('admin-name').textContent = adminName;
+      updateClock();
+      setInterval(updateClock, 1000);
+      updateStats();
+      renderRecords();
+      renderFeedback();
+      renderLogs();
+      switchTab('records');
+
+      document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+      document.querySelectorAll('.fb-filter').forEach(btn => btn.addEventListener('click', () => {
+        fbFilter = btn.dataset.fbFilter;
+        document.querySelectorAll('.fb-filter').forEach(b => {
+          const on = b.dataset.fbFilter === fbFilter;
+          b.className = 'fb-filter px-4 py-2 rounded-lg text-sm font-semibold transition ' + (on ? 'bg-navy text-white shadow-sm' : 'text-navy hover:bg-ice');
+        });
+        renderFeedback();
+      }));
+      document.getElementById('rec-search').addEventListener('input', renderRecords);
+      document.getElementById('add-record-btn').onclick = () => openModal();
+      document.getElementById('modal-close').onclick = closeModal;
+      document.getElementById('modal-cancel').onclick = closeModal;
+      modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+
+      document.getElementById('record-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const idVal = document.getElementById('f-id').value;
+        const payload = {
+          title: document.getElementById('f-title').value.trim(),
+          type: document.getElementById('f-type').value,
+          section: document.getElementById('f-section').value.trim(),
+          text: document.getElementById('f-text').value.trim(),
+          url: document.getElementById('f-url').value.trim(),
+          source: inferSource(document.getElementById('f-url').value.trim()),
+          date: document.getElementById('f-date').value,
+        };
+        if (idVal) {
+          const idx = RECORDS.findIndex(r => r.id === Number(idVal));
+          if (idx > -1) RECORDS[idx] = { ...RECORDS[idx], ...payload };
+          addLog('Record', `${adminName} updated "${payload.title}".`);
+        } else {
+          RECORDS.unshift({ id: Date.now(), ...payload });
+          addLog('Record', `${adminName} added "${payload.title}".`);
+        }
+        updateStats();
+        renderRecords();
+        closeModal();
+      });
+
+      document.getElementById('mob-toggle').onclick = () => document.getElementById('mob-drawer').classList.toggle('hidden');
+    });
+  </script>
+</body>
+
+</html>

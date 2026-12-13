@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BatasCo — Know the law behind your concern</title>
+  <link rel="icon" href="/assets/logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;600;700&family=Staatliches&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js" defer></script>
+  <script src="/app.js"></script>
+</head>
+<body data-nav="home" data-footer="full" class="font-sans text-ink bg-ice">
+
+  <style>
+    @keyframes float { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-16px) } }
+    @keyframes blink { 0%,92%,100% { opacity: 0 } 94%,98% { opacity: 1 } }
+    @keyframes peek { 0%,100% { transform: translateY(0) rotate(-3deg) } 50% { transform: translateY(-6px) rotate(2deg) } }
+    .mascot { animation: float 4s ease-in-out infinite; }
+    .mascot .blink { animation: blink 4.5s infinite; }
+    .peek-mascot { animation: peek 3.6s ease-in-out infinite; transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
+    .peek-mascot.winking .wink { opacity: 1; }
+    @media (prefers-reduced-motion: reduce) { .mascot, .mascot .blink, .peek-mascot { animation: none } }
+  </style>
+
+  <!-- hero -->
+  <header class="min-h-[112vh] flex rounded-b-[2.5rem] sm:rounded-b-[3.5rem] shadow-lg overflow-hidden"
+    style="background: linear-gradient(105deg, #001138 0%, #00215E 42%, #00509E 100%);">
+    <div class="max-w-6xl mx-auto px-6 sm:px-10 pt-24 sm:pt-28 pb-24 sm:pb-32 w-full flex flex-col">
+      <div class="flex-1 flex flex-row items-center justify-between gap-3 sm:gap-10 lg:gap-12 py-6">
+        <div class="max-w-lg w-[62%] md:w-full">
+          <h1 data-i18n="hero.title" data-split data-split-step="55"
+            class="font-display uppercase text-white text-4xl sm:text-6xl lg:text-[5rem] leading-[0.95] tracking-wide"></h1>
+          <p data-i18n="hero.sub" data-split data-split-delay="180"
+            class="mt-4 text-sky/90 text-sm sm:text-base max-w-md leading-relaxed"></p>
+          <a href="#search" data-reveal="up" data-delay="300"
+            class="inline-flex items-center gap-2.5 mt-7 bg-white hover:bg-ice text-navy font-bold text-base sm:text-lg px-8 py-3.5 rounded-xl shadow-lg transition">
+            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <span data-i18n="search.find"></span>
+          </a>
+        </div>
+        <div data-reveal="scale" data-delay="180" class="relative shrink-0 w-[34%] max-w-56 sm:w-72 md:w-80 lg:w-[23rem] mr-0 sm:mr-6">
+          <div class="mascot relative">
+            <img src="/assets/Mascot/Default.svg" alt="BatasCo mascot" class="w-full drop-shadow-2xl">
+            <img src="/assets/Mascot/Squint.svg" alt="" class="blink absolute inset-0 w-full">
+          </div>
+          <svg data-reveal="up" data-delay="360"
+            class="absolute -bottom-4 -right-4 sm:-bottom-6 sm:-right-8 w-28 sm:w-36 lg:w-44 text-white drop-shadow-lg"
+            viewBox="0 0 120 104" fill="none" aria-hidden="true">
+            <circle cx="60" cy="14" r="8" fill="currentColor"/>
+            <rect x="57" y="18" width="6" height="62" rx="3" fill="currentColor"/>
+            <rect x="20" y="19" width="80" height="6" rx="3" fill="currentColor"/>
+            <path d="M26 23 11 58h30L26 23Z" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/>
+            <path d="M94 23 79 58h30L94 23Z" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/>
+            <path d="M8 58h36c0 11-8 19-18 19S8 69 8 58Z" fill="currentColor"/>
+            <path d="M76 58h36c0 11-8 19-18 19s-18-8-18-19Z" fill="currentColor"/>
+            <path d="M44 80h32a6 6 0 0 1 6 6v4H38v-4a6 6 0 0 1 6-6Z" fill="currentColor"/>
+            <rect x="30" y="88" width="60" height="10" rx="5" fill="currentColor"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- search -->
+  <section id="search" class="min-h-screen flex items-center px-4 sm:px-8 pt-32 sm:pt-36 pb-12 scroll-mt-0">
+    <div class="relative w-full max-w-5xl mx-auto">
+      <!-- peeking mascot -->
+      <div id="searchMascot" data-reveal="up" data-delay="200"
+        class="peek-mascot pointer-events-none select-none absolute -top-16 sm:-top-24 right-6 sm:right-12 w-20 sm:w-28 z-10" aria-hidden="true">
+        <div class="relative">
+          <img src="/assets/Mascot/Default.svg" alt="" class="w-full drop-shadow-lg">
+          <img src="/assets/Mascot/Wink.svg" alt="" class="wink opacity-0 transition-opacity duration-200 absolute inset-0 w-full">
+        </div>
+      </div>
+
+      <form id="searchForm" data-reveal="scale" class="relative z-20 w-full bg-navy rounded-3xl shadow-lg p-6 sm:p-10">
+        <p data-i18n="search.privacy" data-split data-split-delay="120" class="text-sm sm:text-base text-sky mb-4"></p>
+        <textarea id="concern" rows="8" minlength="10" maxlength="1000" data-i18n-ph="search.placeholder" data-reveal="up" data-delay="160"
+          class="w-full min-h-[220px] sm:min-h-[300px] resize-none rounded-2xl bg-white p-5 sm:p-6 text-base sm:text-lg text-ink placeholder:text-ink/50 outline-none shadow-md focus:ring-2 focus:ring-sky"></textarea>
+        <div data-reveal="fade" data-delay="240" class="mt-2 flex justify-between text-sm sm:text-base">
+          <span id="err" class="text-white font-semibold"></span><span id="count" class="text-sky">0 / 1000</span>
+        </div>
+        <div data-reveal="up" data-delay="280" class="mt-5 flex flex-wrap gap-3 sm:gap-4">
+          <button type="submit" class="inline-flex items-center gap-2.5 bg-white hover:bg-ice text-navy font-semibold text-base sm:text-lg px-8 py-3.5 rounded-lg shadow-md transition">
+            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <span data-i18n="search.find"></span>
+          </button>
+          <button type="button" id="clear" data-i18n="search.clear" class="bg-sky hover:bg-ice text-navy font-semibold text-base sm:text-lg px-8 py-3.5 rounded-lg shadow-sm transition"></button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- features -->
+  <section id="features" class="relative w-full">
+    <div class="stack-slot h-screen w-full sticky top-0 z-10 p-2 sm:p-3">
+      <article data-reveal="scale" class="stack-card w-full h-full grid grid-cols-1 md:grid-cols-2 rounded-[2.25rem] sm:rounded-[3rem] bg-navy overflow-hidden shadow-2xl origin-top will-change-transform">
+        <div class="flex flex-col justify-center px-8 sm:px-14 lg:px-20 pt-24 pb-10 md:py-16 text-white">
+          <h2 data-i18n="feat.1.t" data-split class="font-display uppercase text-5xl sm:text-6xl lg:text-7xl leading-[0.95]"></h2>
+          <p data-i18n="feat.1.d" data-split data-split-delay="140" class="mt-6 text-sky text-lg sm:text-xl lg:text-2xl leading-relaxed max-w-lg"></p>
+        </div>
+        <div class="relative h-full w-full overflow-hidden">
+          <img src="https://images.unsplash.com/photo-1676181739678-47d76dc38a87?q=80&w=774&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D"
+            alt="AI-Assisted Search" class="card-img-reveal w-full h-full object-cover">
+        </div>
+      </article>
+    </div>
+
+    <div class="stack-slot h-screen w-full sticky top-0 z-20 p-2 sm:p-3">
+      <article data-reveal="scale" class="stack-card w-full h-full grid grid-cols-1 md:grid-cols-2 rounded-[2.25rem] sm:rounded-[3rem] bg-navy overflow-hidden shadow-2xl origin-top will-change-transform">
+        <div class="order-2 md:order-1 relative h-full w-full overflow-hidden">
+          <img src="https://images.unsplash.com/photo-1535905557558-afc4877a26fc?q=80&w=774&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D"
+            alt="Verified Philippine Legal Database" class="card-img-reveal w-full h-full object-cover">
+        </div>
+        <div class="order-1 md:order-2 flex flex-col justify-center px-8 sm:px-14 lg:px-20 pt-24 pb-10 md:py-16 text-white">
+          <h2 data-i18n="feat.2.t" data-split class="font-display uppercase text-5xl sm:text-6xl lg:text-7xl leading-[0.95]"></h2>
+          <p data-i18n="feat.2.d" data-split data-split-delay="140" class="mt-6 text-sky text-lg sm:text-xl lg:text-2xl leading-relaxed max-w-lg"></p>
+        </div>
+      </article>
+    </div>
+
+    <div class="stack-slot h-screen w-full sticky top-0 z-30 p-2 sm:p-3">
+      <article data-reveal="scale" class="stack-card w-full h-full grid grid-cols-1 md:grid-cols-2 rounded-[2.25rem] sm:rounded-[3rem] bg-navy overflow-hidden shadow-2xl origin-top will-change-transform">
+        <div class="flex flex-col justify-center px-8 sm:px-14 lg:px-20 pt-24 pb-10 md:py-16 text-white">
+          <h2 data-i18n="feat.3.t" data-split class="font-display uppercase text-5xl sm:text-6xl lg:text-7xl leading-[0.95]"></h2>
+          <p data-i18n="feat.3.d" data-split data-split-delay="140" class="mt-6 text-sky text-lg sm:text-xl lg:text-2xl leading-relaxed max-w-lg"></p>
+        </div>
+        <div class="relative h-full w-full overflow-hidden">
+          <img src="https://images.unsplash.com/photo-1508780709619-79562169bc64?q=80&w=1740&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D"
+            alt="Plain-Language Explanations" class="card-img-reveal w-full h-full object-cover">
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <script>
+    const ta = document.getElementById('concern'), err = document.getElementById('err'), sm = document.getElementById('searchMascot');
+    const SAMPLES = [
+      'Ayaw ibalik ng landlord yung security deposit ko kahit maayos kong iniwan yung apartment…',
+      'Hindi binabayaran ng employer ko ang overtime kahit lagpas 8 oras kami araw-araw…',
+      'My neighbor built a fence that overlaps into our lot boundary without permission…',
+      'Na-scam ako sa online selling, nagbayad na ako pero blinock na ako ng seller…',
+      'Tinatanggal ako sa trabaho nang walang written notice o pagkakataon magpaliwanag…',
+    ];
+    let sIdx = 0, cIdx = 0, deleting = false, typerTimer = null, taFocused = false;
+    function tickPlaceholder() {
+      if (taFocused || ta.value.length > 0 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const phrase = SAMPLES[sIdx];
+      if (!deleting) {
+        cIdx++;
+        ta.placeholder = phrase.slice(0, cIdx) + '|';
+        if (cIdx >= phrase.length) {
+          deleting = true;
+          typerTimer = setTimeout(tickPlaceholder, 2200);
+          return;
+        }
+        typerTimer = setTimeout(tickPlaceholder, 36);
+      } else {
+        cIdx--;
+        ta.placeholder = phrase.slice(0, cIdx) + (cIdx > 0 ? '|' : '');
+        if (cIdx <= 0) {
+          deleting = false;
+          sIdx = (sIdx + 1) % SAMPLES.length;
+          typerTimer = setTimeout(tickPlaceholder, 400);
+          return;
+        }
+        typerTimer = setTimeout(tickPlaceholder, 18);
+      }
+    }
+    ta.addEventListener('focus', () => {
+      taFocused = true;
+      clearTimeout(typerTimer);
+      ta.placeholder = t('search.placeholder');
+      sm.classList.add('winking');
+    });
+    ta.addEventListener('blur', () => {
+      taFocused = false;
+      sm.classList.remove('winking');
+      if (!ta.value.length) { cIdx = 0; deleting = false; typerTimer = setTimeout(tickPlaceholder, 500); }
+    });
+    document.addEventListener('DOMContentLoaded', () => { typerTimer = setTimeout(tickPlaceholder, 700); });
+    ta.addEventListener('input', () => { document.getElementById('count').textContent = ta.value.length + ' / 1000'; err.textContent = ''; });
+    document.getElementById('clear').onclick = () => { ta.value = ''; ta.dispatchEvent(new Event('input')); ta.focus(); };
+    document.getElementById('searchForm').addEventListener('submit', e => {
+      e.preventDefault();
+      if (ta.value.trim().length < 10) { err.textContent = t('search.min'); return; }
+      sessionStorage.setItem('batasco-query', ta.value.trim());
+      location.href = '/results.html';
+    });
+    document.addEventListener('langchange', () => { if (err.textContent) err.textContent = t('search.min'); });
+
+    // lenis smooth scroll + stacking cards
+    document.addEventListener('DOMContentLoaded', () => {
+      const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const slots = [...document.querySelectorAll('.stack-slot')];
+      const cards = slots.map(s => s.querySelector('.stack-card'));
+
+      function updateStack() {
+        if (reduceMotion) return;
+        const vh = window.innerHeight;
+        cards.forEach((card, i) => {
+          const nextSlot = slots[i + 1];
+          if (!nextSlot) return;
+          const rect = nextSlot.getBoundingClientRect();
+          const progress = Math.min(1, Math.max(0, 1 - rect.top / vh));
+          if (progress > 0) {
+            card.style.transform = `scale(${(1 - progress * 0.05).toFixed(4)})`;
+            card.style.filter = `brightness(${(1 - progress * 0.2).toFixed(3)})`;
+          } else {
+            card.style.transform = '';
+            card.style.filter = '';
+          }
+        });
+      }
+
+      if (window.Lenis && !reduceMotion) {
+        const lenis = new Lenis({ duration: 1.15, easing: x => Math.min(1, 1.001 - Math.pow(2, -10 * x)) });
+        lenis.on('scroll', () => { updateStack(); if (window.revealVisibleNow) revealVisibleNow(); });
+        function raf(time) { lenis.raf(time); requestAnimationFrame(raf); }
+        requestAnimationFrame(raf);
+        document.querySelectorAll('a[href^="#"]').forEach(a => {
+          a.addEventListener('click', e => {
+            const target = document.querySelector(a.getAttribute('href'));
+            if (target) { e.preventDefault(); lenis.scrollTo(target); }
+          });
+        });
+      } else {
+        window.addEventListener('scroll', updateStack, { passive: true });
+      }
+      updateStack();
+    });
+  </script>
+</body>
+</html>
