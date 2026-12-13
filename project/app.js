@@ -207,12 +207,12 @@ const t = k => I18N[lang()][k];
 function getActiveNav(fallback) {
   const path = location.pathname;
   const hash = location.hash;
-  if (path.endsWith('about.html')) {
+  if (path.endsWith('about.html') || path === '/about' || path === '/about/') {
     if (hash === '#how') return 'how';
     if (hash === '#aid') return 'aid';
     return 'about';
   }
-  if (path.endsWith('results.html') || path.endsWith('index.html') || path === '/') return 'home';
+  if (path.endsWith('results.html') || path === '/results' || path.endsWith('index.html') || path === '/') return 'home';
   return fallback;
 }
 
