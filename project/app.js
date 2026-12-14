@@ -230,25 +230,25 @@ function navbar(active) {
   const link = (href, key, id, mobile = false) =>
     `<a href="${href}" data-i18n="${key}" data-nav-id="${id}" ${mobile ? 'data-mobile="true"' : ''} class="px-3 py-2 rounded-lg font-semibold transition"></a>`;
   return `
-  <header class="fixed top-3 sm:top-4 inset-x-0 z-40 px-4 pointer-events-none">
-    <nav class="pointer-events-auto max-w-6xl mx-auto px-4 sm:px-5 h-14 sm:h-16 flex items-center justify-between gap-4 rounded-2xl bg-white/75 backdrop-blur-xl shadow-lg">
-      <a href="/index.html" class="shrink-0"><img src="/assets/logo.svg" alt="BatasCo" class="h-8 w-auto"></a>
+  <header class="fixed top-3 sm:top-4 inset-x-0 z-40 px-3 sm:px-4 pointer-events-none">
+    <nav class="pointer-events-auto w-full max-w-6xl mx-auto min-w-0 px-3 sm:px-5 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-4 rounded-2xl bg-white/75 backdrop-blur-xl shadow-lg">
+      <a href="/index.html" class="shrink-0"><img src="/assets/logo.svg" alt="BatasCo" class="h-7 sm:h-8 w-auto"></a>
       <div class="hidden md:flex items-center gap-1">
         ${link('/index.html', 'nav.home', 'home')}${link('/about.html', 'nav.about', 'about')}${link('/about.html#how', 'nav.how', 'how')}${link('/about.html#aid', 'nav.aid', 'aid')}
       </div>
-      <div class="flex items-center gap-2">
-        <div class="flex gap-1 bg-white/80 rounded-lg p-1 shadow-sm">
+      <div class="flex shrink-0 items-center gap-1.5 sm:gap-2">
+        <div class="flex shrink-0 gap-1 bg-white/80 rounded-lg p-1 shadow-sm">
           <button data-lang="en">EN</button><button data-lang="fil">FIL</button>
         </div>
         <a href="/admin/login.html" data-i18n="nav.admin" class="hidden md:block bg-navy hover:bg-deep text-white font-semibold px-4 py-2 rounded-lg shadow-sm transition"></a>
         <button type="button" id="menu-btn" aria-label="Toggle menu" aria-expanded="false"
-          class="md:hidden p-2 rounded-lg bg-white/80 text-navy hover:bg-white shadow-sm transition">
+          class="md:hidden shrink-0 p-2 rounded-lg bg-white/80 text-navy hover:bg-white shadow-sm transition">
           <svg id="menu-open" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
           <svg id="menu-close" class="w-6 h-6 hidden" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>
         </button>
       </div>
     </nav>
-    <div id="mobile-menu" class="hidden pointer-events-auto md:hidden mt-2 max-w-6xl mx-auto rounded-2xl bg-white/90 backdrop-blur-xl shadow-lg p-3 space-y-1">
+    <div id="mobile-menu" class="hidden pointer-events-auto md:hidden mt-2 w-full max-w-6xl mx-auto rounded-2xl bg-white/90 backdrop-blur-xl shadow-lg p-3 space-y-1">
       ${link('/index.html', 'nav.home', 'home', true)}
       ${link('/about.html', 'nav.about', 'about', true)}
       ${link('/about.html#how', 'nav.how', 'how', true)}
