@@ -31,22 +31,37 @@
       Access is restricted to designated barangay administrators responsible for maintaining verified legal records.
     </p>
 
-    <form id="loginForm" class="mt-6 space-y-4">
+    <div id="loginBanner" role="alert" class="hidden mt-5 bg-[#FEF2F2] text-[#B91C1C] rounded-2xl shadow-sm p-3.5 flex items-start gap-3">
+      <span class="w-6 h-6 rounded-lg bg-[#B91C1C] text-white font-bold text-xs flex items-center justify-center shrink-0">!</span>
+      <div>
+        <p class="font-display uppercase text-base leading-none tracking-wide">Sign In Failed</p>
+        <p id="loginBannerMsg" class="mt-1 text-xs font-semibold"></p>
+      </div>
+    </div>
+
+    <form id="loginForm" novalidate class="mt-6 space-y-4">
       <label class="block">
         <span data-i18n="adm.email" class="block text-sm font-semibold text-navy mb-1.5">Email</span>
-        <input type="email" required value="admin1@barangay.batasco.ph" autocomplete="username"
+        <input id="loginEmail" type="email" required value="admin1@barangay.batasco.ph" autocomplete="username"
           class="w-full rounded-xl bg-ice px-4 py-3.5 text-ink shadow-inner outline-none focus:ring-2 focus:ring-accent transition">
+        <span id="emailMsg" class="hidden mt-1.5 block text-xs font-semibold"></span>
       </label>
 
       <label class="block">
         <span data-i18n="adm.pass" class="block text-sm font-semibold text-navy mb-1.5">Password</span>
-        <input type="password" required value="barangay2026" autocomplete="current-password"
+        <input id="loginPass" type="password" required value="barangay2026" autocomplete="current-password"
           class="w-full rounded-xl bg-ice px-4 py-3.5 text-ink shadow-inner outline-none focus:ring-2 focus:ring-accent transition">
+        <span id="passMsg" class="hidden mt-1.5 block text-xs font-semibold"></span>
       </label>
 
-      <button type="submit" data-i18n="adm.signin"
-        class="mt-2 w-full bg-deep hover:bg-navy text-white font-bold text-base py-3.5 rounded-xl shadow-md transition">Sign
-        In</button>
+      <button type="submit" id="loginBtn"
+        class="mt-2 w-full inline-flex items-center justify-center gap-2 bg-deep hover:bg-navy disabled:opacity-75 text-white font-bold text-base py-3.5 rounded-xl shadow-md transition">
+        <svg id="loginSpinner" class="hidden w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3.5" />
+          <path class="opacity-80" fill="currentColor" d="M4 12a8 8 0 0 1 8-8v3a5 5 0 0 0-5 5H4Z" />
+        </svg>
+        <span id="loginBtnText" data-i18n="adm.signin">Sign In</span>
+      </button>
     </form>
 
     <div class="mt-6 flex items-center justify-between gap-3">
@@ -65,10 +80,62 @@
   </main>
 
   <script>
+    const emailEl = document.getElementById('loginEmail'), passEl = document.getElementById('loginPass');
+    const emailMsg = document.getElementById('emailMsg'), passMsg = document.getElementById('passMsg');
+    const banner = document.getElementById('loginBanner'), bannerMsg = document.getElementById('loginBannerMsg');
+    const loginBtn = document.getElementById('loginBtn'), loginSpinner = document.getElementById('loginSpinner'), loginBtnText = document.getElementById('loginBtnText');
+
+    function setFieldState(input, msgEl, state, text) {
+      input.classList.remove('bg-ice', 'bg-[#FEF2F2]', 'bg-[#ECFDF5]', 'ring-2', 'ring-[#B91C1C]', 'text-[#B91C1C]');
+      msgEl.classList.remove('hidden', 'text-[#B91C1C]', 'text-[#047857]');
+      if (state === 'error') {
+        input.classList.add('bg-[#FEF2F2]', 'ring-2', 'ring-[#B91C1C]', 'text-[#B91C1C]');
+        msgEl.classList.add('text-[#B91C1C]');
+        msgEl.textContent = text;
+      } else if (state === 'valid') {
+        input.classList.add('bg-[#ECFDF5]');
+        msgEl.classList.add('text-[#047857]');
+        msgEl.textContent = text;
+      } else {
+        input.classList.add('bg-ice');
+        msgEl.classList.add('hidden');
+      }
+    }
+
+    function validateEmail() {
+      const v = emailEl.value.trim();
+      if (!v) { setFieldState(emailEl, emailMsg, 'error', 'Email address is required.'); return false; }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { setFieldState(emailEl, emailMsg, 'error', 'Please enter a valid email address (e.g. admin1@barangay.batasco.ph).'); return false; }
+      setFieldState(emailEl, emailMsg, 'valid', 'Valid administrator email format.');
+      return true;
+    }
+
+    function validatePass() {
+      const v = passEl.value;
+      if (!v.trim()) { setFieldState(passEl, passMsg, 'error', 'Password is required.'); return false; }
+      if (v.length < 6) { setFieldState(passEl, passMsg, 'error', 'Password must be at least 6 characters.'); return false; }
+      setFieldState(passEl, passMsg, 'valid', 'Password length verified.');
+      return true;
+    }
+
+    emailEl.addEventListener('input', () => { banner.classList.add('hidden'); validateEmail(); });
+    passEl.addEventListener('input', () => { banner.classList.add('hidden'); validatePass(); });
+
     document.getElementById('loginForm').addEventListener('submit', e => {
       e.preventDefault();
-      sessionStorage.setItem('batasco-admin', 'Barangay Admin 1');
-      location.href = '/admin/dashboard.html';
+      const okEmail = validateEmail(), okPass = validatePass();
+      if (!okEmail || !okPass) {
+        bannerMsg.textContent = 'Please fix the highlighted fields before signing in.';
+        banner.classList.remove('hidden');
+        return;
+      }
+      banner.classList.add('hidden');
+      loginBtn.disabled = true;
+      loginSpinner.classList.remove('hidden');
+      loginBtnText.textContent = 'Signing in…';
+      const label = emailEl.value.trim().toLowerCase().includes('admin2') ? 'Barangay Admin 2' : 'Barangay Admin 1';
+      sessionStorage.setItem('batasco-admin', label);
+      setTimeout(() => { location.href = '/admin/dashboard.html'; }, 450);
     });
   </script>
 </body>

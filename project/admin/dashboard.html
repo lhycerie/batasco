@@ -259,10 +259,10 @@
   <!-- add/edit record modal -->
   <div id="record-modal"
     class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/45 backdrop-blur-sm">
-    <div class="bg-white shadow-xl rounded-3xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 sm:p-8">
+    <div id="modal-card"
+      class="bg-white shadow-xl rounded-3xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 sm:p-8 transition duration-200 scale-95 opacity-0">
       <div class="flex items-center justify-between gap-4">
-        <h2 id="modal-title" class="font-display uppercase text-navy text-3xl sm:text-4xl leading-none">Add Legal Record
-        </h2>
+        <h2 id="modal-title" class="font-display uppercase text-navy text-3xl sm:text-4xl leading-none">Add Legal Record</h2>
         <button type="button" id="modal-close" aria-label="Close modal"
           class="p-2 rounded-xl bg-ice hover:bg-sky text-navy transition">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
@@ -272,20 +272,39 @@
         </button>
       </div>
 
-      <form id="record-form" class="mt-6 space-y-4">
+      <!-- modal error banner -->
+      <div id="modal-err" role="alert" class="hidden mt-4 bg-[#FEF2F2] text-[#B91C1C] rounded-2xl shadow-sm p-3.5 flex items-start gap-3">
+        <span class="w-6 h-6 rounded-lg bg-[#B91C1C] text-white font-bold text-xs flex items-center justify-center shrink-0">!</span>
+        <div>
+          <p class="font-display uppercase text-base leading-none tracking-wide">Unable to Save Record</p>
+          <p id="modal-err-msg" class="mt-1 text-xs font-semibold"></p>
+        </div>
+      </div>
+
+      <!-- unsaved changes cancel bar -->
+      <div id="discard-bar" class="hidden mt-4 bg-sky/60 text-navy rounded-2xl shadow-sm p-4 flex flex-wrap items-center justify-between gap-3">
+        <p class="text-sm font-semibold">Discard unsaved changes to this legal record?</p>
+        <div class="flex gap-2">
+          <button type="button" id="discard-keep" class="bg-white hover:bg-ice text-navy font-semibold text-xs px-4 py-2 rounded-lg shadow-sm transition">Keep Editing</button>
+          <button type="button" id="discard-confirm" class="bg-deep hover:bg-navy text-white font-semibold text-xs px-4 py-2 rounded-lg shadow-sm transition">Discard</button>
+        </div>
+      </div>
+
+      <form id="record-form" novalidate class="mt-5 space-y-4">
         <input type="hidden" id="f-id">
         <div class="grid sm:grid-cols-2 gap-4">
           <label class="block sm:col-span-2">
             <span class="block text-sm font-semibold text-navy mb-1">Title</span>
             <input id="f-title" type="text" required
               placeholder="e.g., Republic Act No. 9653 — Rent Control Act of 2009"
-              class="w-full rounded-xl bg-ice px-4 py-3 text-sm text-ink outline-none focus:ring-2 focus:ring-accent">
+              class="w-full rounded-xl bg-ice px-4 py-3 text-sm text-ink outline-none focus:ring-2 focus:ring-accent transition">
+            <span id="m-title" class="hidden mt-1 block text-xs font-semibold"></span>
           </label>
 
           <label class="block">
             <span class="block text-sm font-semibold text-navy mb-1">Type</span>
             <select id="f-type"
-              class="w-full rounded-xl bg-ice px-4 py-3 text-sm text-ink outline-none focus:ring-2 focus:ring-accent">
+              class="w-full rounded-xl bg-ice px-4 py-3 text-sm text-ink outline-none focus:ring-2 focus:ring-accent transition">
               <option value="Law Provision">Law Provision</option>
               <option value="Supreme Court Decision">Supreme Court Decision</option>
             </select>
@@ -294,38 +313,80 @@
           <label class="block">
             <span class="block text-sm font-semibold text-navy mb-1">Article / Section</span>
             <input id="f-section" type="text" required placeholder="e.g., Section 7 / Articles 1673 & 1678"
-              class="w-full rounded-xl bg-ice px-4 py-3 text-sm text-ink outline-none focus:ring-2 focus:ring-accent">
+              class="w-full rounded-xl bg-ice px-4 py-3 text-sm text-ink outline-none focus:ring-2 focus:ring-accent transition">
+            <span id="m-section" class="hidden mt-1 block text-xs font-semibold"></span>
           </label>
 
           <label class="block sm:col-span-2">
             <span class="block text-sm font-semibold text-navy mb-1">Full Provision Text</span>
             <textarea id="f-text" rows="4" required
               placeholder="Paste the verified verbatim provision or Supreme Court syllabus excerpt…"
-              class="w-full rounded-xl bg-ice px-4 py-3 text-sm text-ink outline-none focus:ring-2 focus:ring-accent resize-y"></textarea>
+              class="w-full rounded-xl bg-ice px-4 py-3 text-sm text-ink outline-none focus:ring-2 focus:ring-accent resize-y transition"></textarea>
+            <span id="m-text" class="hidden mt-1 block text-xs font-semibold"></span>
           </label>
 
           <label class="block">
             <span class="block text-sm font-semibold text-navy mb-1">Source URL</span>
             <input id="f-url" type="url" required placeholder="https://lawphil.net/..."
-              class="w-full rounded-xl bg-ice px-4 py-3 text-sm text-ink outline-none focus:ring-2 focus:ring-accent">
+              class="w-full rounded-xl bg-ice px-4 py-3 text-sm text-ink outline-none focus:ring-2 focus:ring-accent transition">
+            <span id="m-url" class="hidden mt-1 block text-xs font-semibold"></span>
           </label>
 
           <label class="block">
             <span class="block text-sm font-semibold text-navy mb-1">Collection Date</span>
             <input id="f-date" type="date" required
-              class="w-full rounded-xl bg-ice px-4 py-3 text-sm text-ink outline-none focus:ring-2 focus:ring-accent">
+              class="w-full rounded-xl bg-ice px-4 py-3 text-sm text-ink outline-none focus:ring-2 focus:ring-accent transition">
+            <span id="m-date" class="hidden mt-1 block text-xs font-semibold"></span>
           </label>
         </div>
 
         <div class="pt-3 flex justify-end gap-3">
           <button type="button" id="modal-cancel"
             class="bg-ice hover:bg-sky text-navy font-semibold px-5 py-2.5 rounded-xl transition">Cancel</button>
-          <button type="submit"
-            class="bg-deep hover:bg-navy text-white font-bold px-6 py-2.5 rounded-xl shadow-md transition">Save
-            Record</button>
+          <button type="submit" id="modal-save"
+            class="inline-flex items-center gap-2 bg-deep hover:bg-navy disabled:opacity-75 text-white font-bold px-6 py-2.5 rounded-xl shadow-md transition">
+            <svg id="save-spinner" class="hidden w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3.5" />
+              <path class="opacity-80" fill="currentColor" d="M4 12a8 8 0 0 1 8-8v3a5 5 0 0 0-5 5H4Z" />
+            </svg>
+            <span id="save-text">Save Record</span>
+          </button>
         </div>
       </form>
     </div>
+  </div>
+
+  <!-- delete confirmation modal -->
+  <div id="delete-modal"
+    class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/45 backdrop-blur-sm">
+    <div id="del-card"
+      class="bg-white shadow-xl rounded-3xl w-full max-w-md p-6 sm:p-8 transition duration-200 scale-95 opacity-0">
+      <div class="flex items-start gap-3">
+        <span class="w-10 h-10 rounded-xl bg-[#FEF2F2] text-[#B91C1C] font-bold text-lg flex items-center justify-center shrink-0">!</span>
+        <div>
+          <h2 class="font-display uppercase text-navy text-3xl leading-none">Delete Legal Record?</h2>
+          <p class="mt-2 text-sm text-ink/75 leading-relaxed">This will remove <strong id="del-title" class="text-navy"></strong> from the curated legal database and resident search results.</p>
+        </div>
+      </div>
+      <div class="mt-6 flex justify-end gap-3">
+        <button type="button" id="del-cancel" class="bg-ice hover:bg-sky text-navy font-semibold px-5 py-2.5 rounded-xl transition">Cancel</button>
+        <button type="button" id="del-confirm"
+          class="inline-flex items-center gap-2 bg-[#B91C1C] hover:bg-[#991B1B] disabled:opacity-75 text-white font-bold px-5 py-2.5 rounded-xl shadow-md transition">
+          <svg id="del-spinner" class="hidden w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3.5" />
+            <path class="opacity-80" fill="currentColor" d="M4 12a8 8 0 0 1 8-8v3a5 5 0 0 0-5 5H4Z" />
+          </svg>
+          <span id="del-btn-text">Delete Record</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- toast notification -->
+  <div id="toast" role="status"
+    class="hidden fixed bottom-5 right-5 z-50 bg-deep text-white shadow-xl rounded-2xl px-5 py-3.5 flex items-center gap-3 text-sm font-semibold">
+    <span class="w-6 h-6 rounded-lg bg-accent text-white flex items-center justify-center text-xs font-bold shrink-0">✓</span>
+    <span id="toast-msg"></span>
   </div>
 
   <script>
@@ -452,14 +513,7 @@
         </tr>`).join('') || `<tr><td colspan="5" class="p-8 text-center text-ink/60">No matching legal records found.</td></tr>`;
 
       document.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => openModal(Number(b.dataset.edit)));
-      document.querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
-        const id = Number(b.dataset.del);
-        const rec = RECORDS.find(x => x.id === id);
-        RECORDS = RECORDS.filter(x => x.id !== id);
-        if (rec) addLog('Record', `${adminName} deleted "${rec.title}".`);
-        updateStats();
-        renderRecords();
-      });
+      document.querySelectorAll('[data-del]').forEach(b => b.onclick = () => openDeleteModal(Number(b.dataset.del)));
     }
 
     function renderFeedback() {
@@ -509,6 +563,7 @@
           addLog('Feedback', `${adminName} marked feedback for "${item.law}" as reviewed.`);
           updateStats();
           renderFeedback();
+          showToast('Feedback marked as reviewed.');
         }
       });
       if (window.observeAnimations) observeAnimations(document.getElementById('feedback-list'));
@@ -543,27 +598,139 @@
       if (window.observeAnimations) requestAnimationFrame(() => observeAnimations(panel));
     }
 
-    // modal
+    // toast helper
+    let toastTimer = null;
+    function showToast(message) {
+      const el = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = message;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    // modal & field validation
     const modal = document.getElementById('record-modal');
     const modalCard = document.getElementById('modal-card');
+    const modalErr = document.getElementById('modal-err');
+    const modalErrMsg = document.getElementById('modal-err-msg');
+    const discardBar = document.getElementById('discard-bar');
+    const saveBtn = document.getElementById('modal-save');
+    const saveSpinner = document.getElementById('save-spinner');
+    const saveText = document.getElementById('save-text');
+    let modalDirty = false;
+
+    const fields = {
+      title: { el: document.getElementById('f-title'), msg: document.getElementById('m-title') },
+      section: { el: document.getElementById('f-section'), msg: document.getElementById('m-section') },
+      text: { el: document.getElementById('f-text'), msg: document.getElementById('m-text') },
+      url: { el: document.getElementById('f-url'), msg: document.getElementById('m-url') },
+      date: { el: document.getElementById('f-date'), msg: document.getElementById('m-date') },
+    };
+
+    function paintField(f, state, text) {
+      f.el.classList.remove('bg-ice', 'bg-[#FEF2F2]', 'bg-[#ECFDF5]', 'ring-2', 'ring-[#B91C1C]', 'text-[#B91C1C]');
+      f.msg.classList.remove('hidden', 'text-[#B91C1C]', 'text-[#047857]');
+      if (state === 'error') {
+        f.el.classList.add('bg-[#FEF2F2]', 'ring-2', 'ring-[#B91C1C]', 'text-[#B91C1C]');
+        f.msg.classList.add('text-[#B91C1C]');
+        f.msg.textContent = text;
+      } else if (state === 'valid') {
+        f.el.classList.add('bg-[#ECFDF5]');
+        f.msg.classList.add('text-[#047857]');
+        f.msg.textContent = text;
+      } else {
+        f.el.classList.add('bg-ice');
+        f.msg.classList.add('hidden');
+      }
+    }
+
+    function validateRecordField(key) {
+      const f = fields[key];
+      const v = f.el.value.trim();
+      if (key === 'title') {
+        if (v.length < 5) { paintField(f, 'error', 'Title must be at least 5 characters.'); return false; }
+        paintField(f, 'valid', 'Valid legal title.'); return true;
+      }
+      if (key === 'section') {
+        if (!v) { paintField(f, 'error', 'Article or section is required.'); return false; }
+        paintField(f, 'valid', 'Section specified.'); return true;
+      }
+      if (key === 'text') {
+        if (v.length < 20) { paintField(f, 'error', 'Provision text must be at least 20 characters.'); return false; }
+        paintField(f, 'valid', 'Verbatim text ready.'); return true;
+      }
+      if (key === 'url') {
+        if (!/^https?:\/\/.+\..+/.test(v)) { paintField(f, 'error', 'Please enter a valid URL starting with https://'); return false; }
+        paintField(f, 'valid', 'Verified source URL format — ready to save.'); return true;
+      }
+      if (key === 'date') {
+        if (!v) { paintField(f, 'error', 'Collection date is required.'); return false; }
+        paintField(f, 'valid', 'Collection date set.'); return true;
+      }
+      return true;
+    }
+
+    function resetModalStates() {
+      modalDirty = false;
+      modalErr.classList.add('hidden');
+      discardBar.classList.add('hidden');
+      saveBtn.disabled = false;
+      saveSpinner.classList.add('hidden');
+      saveText.textContent = 'Save Record';
+      Object.values(fields).forEach(f => paintField(f, 'default', ''));
+    }
+
     function openModal(editId = null) {
       const rec = editId ? RECORDS.find(r => r.id === editId) : null;
+      resetModalStates();
       document.getElementById('modal-title').textContent = rec ? 'Edit Legal Record' : 'Add Legal Record';
       document.getElementById('f-id').value = rec ? rec.id : '';
-      document.getElementById('f-title').value = rec ? rec.title : '';
+      fields.title.el.value = rec ? rec.title : '';
       document.getElementById('f-type').value = rec ? rec.type : 'Law Provision';
-      document.getElementById('f-section').value = rec ? rec.section : '';
-      document.getElementById('f-text').value = rec ? rec.text : '';
-      document.getElementById('f-url').value = rec ? rec.url : '';
-      document.getElementById('f-date').value = rec ? rec.date : new Date().toISOString().slice(0, 10);
+      fields.section.el.value = rec ? rec.section : '';
+      fields.text.el.value = rec ? rec.text : '';
+      fields.url.el.value = rec ? rec.url : '';
+      fields.date.el.value = rec ? rec.date : new Date().toISOString().slice(0, 10);
       modal.classList.remove('hidden');
       requestAnimationFrame(() => { modalCard.classList.remove('scale-95', 'opacity-0'); modalCard.classList.add('scale-100', 'opacity-100'); });
     }
-    const closeModal = () => {
+
+    function forceCloseModal() {
       modalCard.classList.add('scale-95', 'opacity-0');
       modalCard.classList.remove('scale-100', 'opacity-100');
       setTimeout(() => modal.classList.add('hidden'), 180);
-    };
+    }
+
+    function requestCloseModal() {
+      if (modalDirty) { discardBar.classList.remove('hidden'); return; }
+      forceCloseModal();
+    }
+
+    // delete confirmation modal
+    const delModal = document.getElementById('delete-modal');
+    const delCard = document.getElementById('del-card');
+    const delConfirmBtn = document.getElementById('del-confirm');
+    const delSpinner = document.getElementById('del-spinner');
+    const delBtnText = document.getElementById('del-btn-text');
+    let pendingDeleteId = null;
+
+    function openDeleteModal(id) {
+      const rec = RECORDS.find(x => x.id === id);
+      if (!rec) return;
+      pendingDeleteId = id;
+      document.getElementById('del-title').textContent = rec.title;
+      delConfirmBtn.disabled = false;
+      delSpinner.classList.add('hidden');
+      delBtnText.textContent = 'Delete Record';
+      delModal.classList.remove('hidden');
+      requestAnimationFrame(() => { delCard.classList.remove('scale-95', 'opacity-0'); delCard.classList.add('scale-100', 'opacity-100'); });
+    }
+
+    function closeDeleteModal() {
+      delCard.classList.add('scale-95', 'opacity-0');
+      delCard.classList.remove('scale-100', 'opacity-100');
+      setTimeout(() => { delModal.classList.add('hidden'); pendingDeleteId = null; }, 180);
+    }
 
     const adminName = sessionStorage.getItem('batasco-admin') || 'Barangay Admin 1';
 
@@ -594,33 +761,78 @@
       }));
       document.getElementById('rec-search').addEventListener('input', renderRecords);
       document.getElementById('add-record-btn').onclick = () => openModal();
-      document.getElementById('modal-close').onclick = closeModal;
-      document.getElementById('modal-cancel').onclick = closeModal;
-      modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+      document.getElementById('modal-close').onclick = requestCloseModal;
+      document.getElementById('modal-cancel').onclick = requestCloseModal;
+      document.getElementById('discard-keep').onclick = () => discardBar.classList.add('hidden');
+      document.getElementById('discard-confirm').onclick = forceCloseModal;
+      modal.addEventListener('click', e => { if (e.target === modal) requestCloseModal(); });
+
+      Object.keys(fields).forEach(k => {
+        fields[k].el.addEventListener('input', () => {
+          modalDirty = true;
+          modalErr.classList.add('hidden');
+          validateRecordField(k);
+        });
+      });
+      document.getElementById('f-type').addEventListener('change', () => { modalDirty = true; });
+
+      document.getElementById('del-cancel').onclick = closeDeleteModal;
+      delModal.addEventListener('click', e => { if (e.target === delModal) closeDeleteModal(); });
+      delConfirmBtn.onclick = () => {
+        if (pendingDeleteId == null) return;
+        delConfirmBtn.disabled = true;
+        delSpinner.classList.remove('hidden');
+        delBtnText.textContent = 'Deleting…';
+        const targetId = pendingDeleteId;
+        setTimeout(() => {
+          const rec = RECORDS.find(x => x.id === targetId);
+          RECORDS = RECORDS.filter(x => x.id !== targetId);
+          if (rec) addLog('Record', `${adminName} deleted "${rec.title}".`);
+          updateStats();
+          renderRecords();
+          closeDeleteModal();
+          showToast('Legal record deleted.');
+        }, 380);
+      };
 
       document.getElementById('record-form').addEventListener('submit', e => {
         e.preventDefault();
+        const checks = Object.keys(fields).map(k => validateRecordField(k));
+        if (checks.includes(false)) {
+          modalErrMsg.textContent = 'Please correct the highlighted fields before saving.';
+          modalErr.classList.remove('hidden');
+          return;
+        }
+        modalErr.classList.add('hidden');
+        saveBtn.disabled = true;
+        saveSpinner.classList.remove('hidden');
+        saveText.textContent = 'Saving…';
+
         const idVal = document.getElementById('f-id').value;
         const payload = {
-          title: document.getElementById('f-title').value.trim(),
+          title: fields.title.el.value.trim(),
           type: document.getElementById('f-type').value,
-          section: document.getElementById('f-section').value.trim(),
-          text: document.getElementById('f-text').value.trim(),
-          url: document.getElementById('f-url').value.trim(),
-          source: inferSource(document.getElementById('f-url').value.trim()),
-          date: document.getElementById('f-date').value,
+          section: fields.section.el.value.trim(),
+          text: fields.text.el.value.trim(),
+          url: fields.url.el.value.trim(),
+          source: inferSource(fields.url.el.value.trim()),
+          date: fields.date.el.value,
         };
-        if (idVal) {
-          const idx = RECORDS.findIndex(r => r.id === Number(idVal));
-          if (idx > -1) RECORDS[idx] = { ...RECORDS[idx], ...payload };
-          addLog('Record', `${adminName} updated "${payload.title}".`);
-        } else {
-          RECORDS.unshift({ id: Date.now(), ...payload });
-          addLog('Record', `${adminName} added "${payload.title}".`);
-        }
-        updateStats();
-        renderRecords();
-        closeModal();
+        setTimeout(() => {
+          if (idVal) {
+            const idx = RECORDS.findIndex(r => r.id === Number(idVal));
+            if (idx > -1) RECORDS[idx] = { ...RECORDS[idx], ...payload };
+            addLog('Record', `${adminName} updated "${payload.title}".`);
+            showToast('Legal record updated.');
+          } else {
+            RECORDS.unshift({ id: Date.now(), ...payload });
+            addLog('Record', `${adminName} added "${payload.title}".`);
+            showToast('Legal record added.');
+          }
+          updateStats();
+          renderRecords();
+          forceCloseModal();
+        }, 400);
       });
 
       document.getElementById('mob-toggle').onclick = () => document.getElementById('mob-drawer').classList.toggle('hidden');
